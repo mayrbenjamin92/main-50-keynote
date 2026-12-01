@@ -1,0 +1,329 @@
+<meta name="eyebrow" content="Punkt 5 · Implementierung">
+<meta name="title" content="dev-flow">
+<meta name="time" content="~3 min">
+<meta name="layout" content="full">
+<meta name="chrome" content="off">
+
+<style>
+  :root {
+
+    --df-bottom: #080e1a;
+    --df-fg: #eef2fb;
+    --df-dim: #8fa0c4;
+    --df-faint: #3a4a6e;
+    --df-accent: #ff8a3d;
+    --df-blue: #5ad1ff;
+    --df-line: rgba(143, 160, 196, 0.28);
+    --df-mono: ui-monospace, 'SF Mono', Menlo, Consolas, monospace;
+
+    position: relative;
+    overflow: hidden;
+    color: var(--df-fg);
+  }
+
+  .eyebrow {
+    position: absolute;
+    left: 6vw;
+    top: 6vh;
+    margin: 0;
+    font-size: clamp(12px, 1.05vw, 20px);
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--df-dim);
+  }
+
+  .topics {
+    position: absolute;
+    left: 6vw;
+    width: 46vw;
+    top: 12vh;
+    height: 52vh;
+  }
+  .topic {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+    pointer-events: none;
+  }
+  .topic.is-on {
+    opacity: 1;
+    transform: none;
+  }
+  .meta {
+    margin: 0 0 1.6vh;
+    font-size: clamp(14px, 1.4vw, 26px);
+    font-weight: 600;
+    color: var(--df-accent);
+  }
+  .meta code {
+    font-family: var(--df-mono);
+    font-size: 0.9em;
+    font-weight: 500;
+  }
+  .topic h2 {
+    margin: 0;
+    font-size: clamp(30px, 4.4vw, 84px);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+  .topic h2 code {
+    font-family: var(--df-mono);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+  }
+  .topic h2 .sep {
+    color: var(--df-dim);
+    font-weight: 400;
+  }
+  .line {
+    margin: 2.4vh 0 0;
+    font-size: clamp(20px, 2vw, 38px);
+    font-weight: 600;
+    line-height: 1.25;
+    text-wrap: balance;
+    color: var(--df-fg);
+  }
+
+  .timeline {
+    position: absolute;
+    left: 6vw;
+    right: 6vw;
+    bottom: 9vh;
+    height: 18vh;
+  }
+  .axis {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 5vh;
+    height: 2px;
+    background: var(--df-line);
+  }
+  .progress {
+    position: absolute;
+    left: 0;
+    bottom: 5vh;
+    height: 2px;
+    width: 0;
+    background: linear-gradient(90deg, var(--df-blue), var(--df-accent));
+    transition: width 0.7s ease;
+  }
+  .marker {
+    position: absolute;
+    left: 0;
+    bottom: calc(5vh - 9px);
+    width: 20px;
+    height: 20px;
+    margin-left: -10px;
+    border-radius: 50%;
+    background: var(--df-accent);
+    box-shadow: 0 0 0 6px rgba(255, 138, 61, 0.22), 0 0 24px rgba(255, 138, 61, 0.7);
+    transition: left 0.7s ease, opacity 0.4s ease;
+  }
+  .marker.is-off {
+    opacity: 0;
+  }
+  .stop {
+    position: absolute;
+    bottom: 0;
+    width: 0;
+  }
+  .stop .dot {
+    position: absolute;
+    bottom: calc(5vh - 5px);
+    left: -6px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--df-bottom);
+    border: 2px solid var(--df-faint);
+    box-sizing: border-box;
+    transition: background 0.4s ease, border-color 0.4s ease;
+  }
+  .stop .when {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    transform: translateX(-50%);
+    font-size: clamp(11px, 0.95vw, 18px);
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--df-faint);
+    transition: color 0.4s ease;
+  }
+  .stop .name {
+    position: absolute;
+    bottom: calc(5vh + 16px);
+    left: 0;
+    transform: translateX(-50%);
+    font-family: var(--df-mono);
+    font-size: clamp(11px, 1vw, 19px);
+    font-weight: 600;
+    line-height: 1.15;
+    text-align: center;
+    white-space: nowrap;
+    color: var(--df-dim);
+    opacity: 0;
+    transition: opacity 0.4s ease, color 0.4s ease;
+  }
+
+  .stop:nth-of-type(even) .name {
+    bottom: calc(5vh + 16px + 2.2em);
+  }
+  .stop.is-seen .dot {
+    background: var(--df-blue);
+    border-color: var(--df-blue);
+  }
+  .stop.is-seen .when,
+  .stop.is-seen .name {
+    color: var(--df-dim);
+    opacity: 1;
+  }
+  .stop.is-current .when,
+  .stop.is-current .name {
+    color: var(--df-fg);
+  }
+  .stop.is-current .dot {
+    opacity: 0;
+  }
+
+  .eyebrow,
+  .topics,
+  .timeline {
+    animation: df-arrive 0.9s ease both;
+  }
+  .timeline {
+    animation-delay: 0.2s;
+  }
+  @keyframes df-arrive {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .eyebrow,
+    .topics,
+    .timeline {
+      animation: none;
+    }
+    .topic,
+    .progress,
+    .marker,
+    .stop .dot,
+    .stop .when,
+    .stop .name {
+      transition: none;
+    }
+  }
+</style>
+
+<p class="eyebrow">Punkt 5 · Implementierung</p>
+
+<div class="topics">
+  <section class="topic" data-stop="-1">
+    <p class="meta">Internes Claude-Plugin</p>
+    <h2><code>dev-flow</code></h2>
+    <p class="line">Per Marketplace aus unserem Git-Repository</p>
+  </section>
+
+  <section class="topic" data-stop="0">
+    <p class="meta">Schritt 1</p>
+    <h2><code>/ticket</code></h2>
+    <p class="line">Liest das Jira-Ticket des Produktmanagers</p>
+  </section>
+
+  <section class="topic" data-stop="1">
+    <p class="meta">Schritt 2</p>
+    <h2><code>/kickoff</code></h2>
+    <p class="line">Sammelt den Kontext und fragt: Wie weit automatisieren?</p>
+  </section>
+
+  <section class="topic" data-stop="2">
+    <p class="meta">Läuft automatisch</p>
+    <h2><code>worktree-guard</code></h2>
+    <p class="line">Eigener Worktree, der Main-Branch bleibt sauber</p>
+  </section>
+
+  <section class="topic" data-stop="3">
+    <p class="meta">Schritt 4</p>
+    <h2><code>/plan</code> <span class="sep">·</span> <code>/execute</code></h2>
+    <p class="line">Prüfbarer Plan, Tests zuerst, ein Commit pro Aufgabe</p>
+  </section>
+
+  <section class="topic" data-stop="4">
+    <p class="meta"><code>/watch-pr</code> · <code>/fix-ci</code> · <code>/address-review</code> · <code>/adversarial-review</code></p>
+    <h2><code>/ship</code></h2>
+    <p class="line">Review, Pull Request, CI im Blick</p>
+  </section>
+
+  <section class="topic" data-stop="5">
+    <p class="meta">Schritt 6</p>
+    <h2>Merge</h2>
+    <p class="line">Meist von Hand, auf Wunsch automatisch bei grünem CI</p>
+  </section>
+
+  <section class="topic" data-stop="6">
+    <p class="meta">Schritt 7</p>
+    <h2><code>/land</code></h2>
+    <p class="line">Aufräumen und Jira-Status setzen</p>
+  </section>
+</div>
+
+<div class="timeline">
+  <div class="axis"></div>
+  <div class="progress"></div>
+  <div class="stop"><i class="dot"></i><span class="name">/ticket</span><span class="when">1</span></div>
+  <div class="stop"><i class="dot"></i><span class="name">/kickoff</span><span class="when">2</span></div>
+  <div class="stop"><i class="dot"></i><span class="name">worktree-guard</span><span class="when">3</span></div>
+  <div class="stop"><i class="dot"></i><span class="name">/plan · /execute</span><span class="when">4</span></div>
+  <div class="stop"><i class="dot"></i><span class="name">/ship</span><span class="when">5</span></div>
+  <div class="stop"><i class="dot"></i><span class="name">Merge</span><span class="when">6</span></div>
+  <div class="stop"><i class="dot"></i><span class="name">/land</span><span class="when">7</span></div>
+  <div class="marker is-off"></div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var topics = Array.prototype.slice.call(document.querySelectorAll(".topic"));
+  var stops = Array.prototype.slice.call(document.querySelectorAll(".stop"));
+  var marker = document.querySelector(".marker");
+  var progress = document.querySelector(".progress");
+  var last = stops.length - 1;
+
+  function pct(pos) {
+    return (pos / last) * 100 + "%";
+  }
+  stops.forEach(function (stop, i) {
+    stop.style.left = pct(i);
+  });
+
+  function goTo(i) {
+    var pos = Number(topics[i].getAttribute("data-stop"));
+    topics.forEach(function (topic, j) {
+      topic.classList.toggle("is-on", j === i);
+    });
+    stops.forEach(function (stop, j) {
+      stop.classList.toggle("is-seen", j <= pos);
+      stop.classList.toggle("is-current", j === pos);
+    });
+
+    marker.classList.toggle("is-off", pos < 0);
+    marker.style.left = pct(Math.max(0, pos));
+    progress.style.width = pct(Math.max(0, pos));
+  }
+
+  Deck.register({ steps: topics.length, goTo: goTo });
+})();
+</script>

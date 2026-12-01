@@ -1,0 +1,133 @@
+<meta name="eyebrow" content="Schluss">
+<meta name="title" content="Investition und Training">
+<meta name="time" content="~1 min">
+<meta name="layout" content="full">
+
+<style>
+  :root {
+    align-items: center;
+    justify-content: center;
+    padding: 6vh 6vw;
+    text-align: center;
+  }
+
+  .min {
+    margin: 0;
+    font-size: clamp(26px, 3.2vw, 56px);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--accent);
+    animation: arrive 0.8s ease both;
+  }
+
+  .number {
+    margin: 0;
+    font-size: min(14.5vw, 27vh);
+    font-weight: 700;
+    letter-spacing: -0.04em;
+    line-height: 1.02;
+    white-space: nowrap;
+    color: var(--fg);
+    animation: arrive 0.8s ease both;
+  }
+
+  .unit {
+    margin: 0;
+    font-size: clamp(26px, 3.2vw, 56px);
+    font-weight: 600;
+    letter-spacing: -0.01em;
+    color: var(--fg);
+    animation: arrive 0.8s ease both;
+  }
+
+  .after {
+    margin-top: 5vh;
+    display: flex;
+    flex-direction: column;
+    gap: 1.6vh;
+  }
+
+  .after p {
+    margin: 0;
+    font-size: clamp(20px, 2.2vw, 38px);
+    line-height: 1.3;
+    color: var(--fg-dim);
+    opacity: 0;
+    transform: translateY(10px);
+    transition: opacity 0.45s ease, transform 0.45s ease;
+  }
+
+  .after p.shown {
+    opacity: 1;
+    transform: none;
+  }
+
+  .no-motion .min,
+  .no-motion .number,
+  .no-motion .unit {
+    animation: none;
+  }
+
+  .no-motion .after p {
+    transform: none;
+    transition: none;
+  }
+
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .min,
+    .number,
+    .unit {
+      animation: none;
+    }
+
+    .after p {
+      transform: none;
+      transition: none;
+    }
+  }
+</style>
+
+<p class="min">mindestens</p>
+<p class="number">1.500 USD</p>
+<p class="unit">pro Person und Monat für Claude</p>
+
+<div class="after">
+  <p class="line" data-rev="1">Reicht das nicht, können Manager mehr freigeben.</p>
+  <p class="line" data-rev="2">Dazu regelmäßige Schulungen.</p>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var lines = document.querySelectorAll(".line");
+
+  if (Deck.reducedMotion) {
+    Deck.root.classList.add("no-motion");
+  }
+
+  function goTo(i) {
+    if (i < 0) { i = 0; }
+    if (i > 2) { i = 2; }
+    for (var n = 0; n < lines.length; n++) {
+      lines[n].classList.toggle("shown", Number(lines[n].dataset.rev) <= i);
+    }
+  }
+
+  Deck.register({
+    steps: 3,
+    goTo: goTo
+  });
+})();
+</script>

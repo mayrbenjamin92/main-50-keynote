@@ -1,0 +1,171 @@
+<meta name="eyebrow" content="Intro">
+<meta name="title" content="Benjamin Mayr">
+<meta name="time" content="~1.5 min">
+<meta name="layout" content="full">
+<meta name="chrome" content="off">
+
+<style>
+  :root {
+
+    --intro-fg: #eef2fb;
+    --intro-dim: #8fa0c4;
+    --intro-accent: #ff8a3d;
+    --intro-ring: rgba(255, 138, 61, 0.35);
+
+    position: relative;
+    overflow: hidden;
+    color: var(--intro-fg);
+
+  }
+
+  .portrait {
+    position: absolute;
+    left: 50%;
+    top: 45%;
+    width: min(50vh, 30vw);
+    aspect-ratio: 1;
+    transform: translate(-50%, -50%);
+    border-radius: 50%;
+    overflow: hidden;
+    box-shadow:
+      0 0 0 3px var(--intro-ring),
+      0 0 80px rgba(90, 209, 255, 0.18),
+      0 30px 60px rgba(0, 0, 0, 0.5);
+    animation: arrive 0.9s ease both;
+  }
+
+  .portrait img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+
+    object-position: 50% 32%;
+    transform: scale(1.1);
+  }
+
+  .name {
+    position: absolute;
+    left: 50%;
+    top: calc(45% + min(25vh, 15vw) + 3.5vh);
+    transform: translateX(-50%);
+    margin: 0;
+    font-size: clamp(22px, 2.4vw, 46px);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    white-space: nowrap;
+    animation: arrive-name 0.9s 0.2s ease both;
+  }
+
+  .tag {
+    position: absolute;
+    max-width: 24vw;
+    margin: 0;
+    font-size: clamp(15px, 1.55vw, 30px);
+    font-weight: 600;
+    line-height: 1.2;
+    text-wrap: balance;
+    opacity: 0;
+    transition: opacity 0.7s ease;
+  }
+  .tag.left {
+    right: calc(50% + min(25vh, 15vw) + var(--gap));
+    text-align: right;
+  }
+  .tag.right {
+    left: calc(50% + min(25vh, 15vw) + var(--gap));
+    text-align: left;
+  }
+  .tag.big {
+    font-size: clamp(22px, 2.5vw, 48px);
+    font-weight: 700;
+    letter-spacing: -0.02em;
+    color: var(--intro-accent);
+  }
+  .tag.is-on {
+    opacity: 1;
+  }
+
+  .tag span {
+    display: inline-block;
+    transform: translateY(12px);
+    transition: transform 0.8s ease;
+  }
+  .tag.is-on span {
+    transform: none;
+    animation: float var(--dur) ease-in-out var(--delay) infinite alternate;
+  }
+
+  @keyframes float {
+    from {
+      translate: 0 -6px;
+    }
+    to {
+      translate: 0 6px;
+    }
+  }
+
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      transform: translate(-50%, calc(-50% + 14px));
+    }
+  }
+
+  @keyframes arrive-name {
+    from {
+      opacity: 0;
+      transform: translate(-50%, 14px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .portrait,
+    .name {
+      animation: none;
+    }
+    .tag,
+    .tag span {
+      transition: none;
+    }
+    .tag.is-on span {
+      animation: none;
+    }
+  }
+</style>
+
+<div class="portrait"><img src="shots/benni.jpeg" alt="Benjamin Mayr"></div>
+<p class="name">Benjamin Mayr</p>
+
+<p class="tag left" style="top: 22%; --gap: 3.5vw; --dur: 4.2s; --delay: -1s"><span>Co-Founder Cognigy seit 9+&nbsp;Jahren</span></p>
+<p class="tag right" style="top: 20%; --gap: 4vw; --dur: 3.8s; --delay: -2.5s"><span>Chief Software Architect</span></p>
+
+<p class="tag right big" style="top: 38%; --gap: 2.4vw; --dur: 4.4s; --delay: -1.8s"><span>größter KI&#8209;Exit Europas</span></p>
+<p class="tag left big" style="top: 52%; --gap: 2.6vw; --dur: 3.9s; --delay: -3s"><span>Verkauft für fast 1&nbsp;Mrd.&nbsp;USD</span></p>
+
+<p class="tag right" style="top: 58%; --gap: 3vw; --dur: 4.8s; --delay: -0.8s"><span>Software-Architektur &amp; Cloud Ops bei NiCE Cognigy</span></p>
+<p class="tag left" style="top: 72%; --gap: 5vw; --dur: 4.1s; --delay: -2.2s"><span>Große verteilte Systeme auf Kubernetes-Basis</span></p>
+<p class="tag right" style="top: 78%; --gap: 5.5vw; --dur: 4.5s; --delay: -1.3s"><span>viele Milliarden Interaktionen pro Jahr</span></p>
+
+<p class="tag left" style="top: 37%; --gap: 2.4vw; --dur: 4.6s; --delay: -0.4s"><span>Sci-Fi Fan</span></p>
+
+<script>
+(function () {
+  "use strict";
+
+  var tags = Array.prototype.slice.call(document.querySelectorAll(".tag"));
+  var STAGGER_MS = 180;
+
+  function goTo(i, dir) {
+    var on = i >= 1;
+    var fresh = on && dir > 0 && !Deck.reducedMotion;
+    tags.forEach(function (tag, order) {
+      tag.style.transitionDelay = fresh ? order * STAGGER_MS + "ms" : "0ms";
+      tag.querySelector("span").style.transitionDelay = tag.style.transitionDelay;
+      tag.classList.toggle("is-on", on);
+    });
+  }
+
+  Deck.register({ steps: 2, goTo: goTo });
+})();
+</script>

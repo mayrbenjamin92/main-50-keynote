@@ -1,0 +1,136 @@
+<meta name="time" content="~1.5 min">
+<meta name="layout" content="full">
+
+<style>
+  :root {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .frame {
+    position: absolute;
+    left: 0;
+    top: 1.5vh;
+    bottom: 1.5vh;
+    width: 64vw;
+    border-radius: 0 14px 14px 0;
+    overflow: hidden;
+
+    -webkit-mask-image: linear-gradient(to right, #000 62%, rgba(0, 0, 0, 0.85) 72%, rgba(0, 0, 0, 0.55) 82%, rgba(0, 0, 0, 0.22) 91%, transparent 100%);
+    mask-image: linear-gradient(to right, #000 62%, rgba(0, 0, 0, 0.85) 72%, rgba(0, 0, 0, 0.55) 82%, rgba(0, 0, 0, 0.22) 91%, transparent 100%);
+    animation: arrive-frame 0.9s ease both;
+  }
+
+  .shot {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+    object-position: left top;
+  }
+
+  .frame::after {
+    content: '';
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(
+      to top,
+      rgba(8, 14, 26, 0.86) 0%,
+      rgba(8, 14, 26, 0.7) 14%,
+      rgba(8, 14, 26, 0.45) 28%,
+      rgba(8, 14, 26, 0.2) 42%,
+      rgba(8, 14, 26, 0.06) 54%,
+      rgba(8, 14, 26, 0) 64%
+    );
+    pointer-events: none;
+  }
+
+  .caption {
+    position: absolute;
+    z-index: 1;
+    left: 4vw;
+    bottom: 6%;
+    max-width: 78%;
+    margin: 0;
+    animation: arrive 0.9s 0.25s ease both;
+  }
+  .caption h2 {
+    margin: 0;
+    font-size: clamp(39px, 5.1vw, 99px);
+    font-weight: 700;
+    line-height: 1.02;
+    letter-spacing: -0.03em;
+    color: var(--fg);
+  }
+  .caption p {
+    margin: 0.5em 0 0;
+    font-size: clamp(22px, 2vw, 38px);
+    font-weight: 600;
+    line-height: 1.25;
+    color: var(--accent);
+  }
+
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @keyframes arrive-frame {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .frame,
+    .caption {
+      animation: none;
+    }
+  }
+</style>
+
+<div class="frame">
+  <video
+    class="shot"
+    id="prototype-video"
+    src="shots/v0-prototype.mov"
+    muted
+    loop
+    playsinline
+    preload="auto"
+    aria-label="Aufnahme des v0-Prototyps der ganzen Plattform"
+  ></video>
+  <div class="caption">
+    <h2>Prototyp</h2>
+    <p>Die ganze Plattform in einem Prototyp, gebaut mit v0</p>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var video = Deck.root.querySelector("#prototype-video");
+
+  Deck.register({
+    onEnter: function () {
+      video.currentTime = 0;
+      var playing = video.play();
+      if (playing && playing.catch) playing.catch(function () {});
+    },
+    onLeave: function () {
+      video.pause();
+    }
+  });
+})();
+</script>

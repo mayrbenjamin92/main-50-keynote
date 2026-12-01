@@ -1,0 +1,468 @@
+<meta name="eyebrow" content="Abschnitt A · Grundlagen">
+<meta name="title" content="Wie sich die Technik entwickelt hat">
+<meta name="time" content="~2,5 min">
+<meta name="layout" content="full">
+<meta name="chrome" content="off">
+
+<style>
+  :root {
+
+    --zs-top: #0d1830;
+    --zs-bottom: #080e1a;
+    --zs-fg: #eef2fb;
+    --zs-dim: #8fa0c4;
+    --zs-faint: #3a4a6e;
+    --zs-accent: #ff8a3d;
+    --zs-blue: #5ad1ff;
+    --zs-panel: rgba(20, 32, 58, 0.72);
+    --zs-line: rgba(143, 160, 196, 0.28);
+
+    position: relative;
+    overflow: hidden;
+    color: var(--zs-fg);
+  }
+
+  .eyebrow {
+    position: absolute;
+    left: 6vw;
+    top: 6vh;
+    margin: 0;
+    font-size: clamp(12px, 1.05vw, 20px);
+    font-weight: 600;
+    letter-spacing: 0.16em;
+    text-transform: uppercase;
+    color: var(--zs-dim);
+  }
+
+  .topics {
+    position: absolute;
+    left: 6vw;
+    width: 46vw;
+    top: 12vh;
+    height: 52vh;
+  }
+
+  .topic {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    opacity: 0;
+    transform: translateY(14px);
+    transition: opacity 0.5s ease, transform 0.5s ease;
+    pointer-events: none;
+  }
+  .topic.is-on {
+    opacity: 1;
+    transform: none;
+  }
+
+  .meta {
+    display: flex;
+    gap: 1.2vw;
+    align-items: baseline;
+    margin: 0 0 1.6vh;
+    font-size: clamp(14px, 1.4vw, 26px);
+    font-weight: 600;
+  }
+  .meta .date {
+    color: var(--zs-accent);
+  }
+  .meta .vendor {
+    color: var(--zs-dim);
+    letter-spacing: 0.04em;
+  }
+
+  .topic h2 {
+    margin: 0;
+    font-size: clamp(30px, 4.4vw, 84px);
+    font-weight: 700;
+    line-height: 1.05;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+  }
+
+  .compare {
+    display: flex;
+    gap: 4vw;
+    align-items: flex-end;
+    margin-top: 3.4vh;
+  }
+  .compare > div {
+    display: flex;
+    gap: 1vw;
+    align-items: flex-end;
+  }
+  .compare p {
+    display: flex;
+    flex-direction: column;
+    gap: 0.3em;
+    margin: 0;
+    font-size: clamp(15px, 1.5vw, 28px);
+  }
+  .compare .now b {
+    color: var(--zs-accent);
+  }
+
+  .pages,
+  .books {
+    display: flex;
+    gap: 2px;
+    align-items: flex-end;
+    height: 9vh;
+    padding: 0 0.4vw;
+
+    border-bottom: 3px solid #2a3b5c;
+  }
+
+  .pages i {
+    width: 2px;
+    height: 82%;
+    background: #e9e2cf;
+    opacity: 0.8;
+  }
+
+  .books i {
+    position: relative;
+    display: flex;
+    align-items: flex-end;
+    justify-content: center;
+    box-sizing: border-box;
+    padding-bottom: 0.5vh;
+    border-radius: 2px 2px 1px 1px;
+    font-style: normal;
+    font-size: clamp(9px, 0.75vw, 14px);
+    font-weight: 700;
+    color: rgba(255, 236, 200, 0.85);
+    background:
+      linear-gradient(90deg, rgba(0, 0, 0, 0.35), transparent 18%, rgba(255, 255, 255, 0.12) 45%, transparent 60%, rgba(0, 0, 0, 0.3)),
+      var(--spine);
+    box-shadow: inset 0 0 0 1px rgba(0, 0, 0, 0.25);
+    opacity: 0;
+    transform: translateY(-2vh);
+    transition: opacity 0.4s ease, transform 0.45s cubic-bezier(0.3, 1.4, 0.6, 1);
+  }
+
+  .books i::before,
+  .books i::after {
+    content: "";
+    position: absolute;
+    left: 0;
+    right: 0;
+    height: 2px;
+    background: rgba(255, 210, 140, 0.7);
+  }
+  .books i::before {
+    top: 10%;
+    box-shadow: 0 4px 0 rgba(255, 210, 140, 0.45);
+  }
+  .books i::after {
+    top: 34%;
+    bottom: 34%;
+    height: auto;
+    left: 22%;
+    right: 22%;
+    border-radius: 1px;
+    background: rgba(255, 236, 200, 0.22);
+  }
+  .books i:nth-child(1) { width: 1.3vw; height: 84%; --spine: #8a2f2a; }
+  .books i:nth-child(2) { width: 1.45vw; height: 86%; --spine: #2f5a3c; }
+  .books i:nth-child(3) { width: 1.8vw; height: 83%; --spine: #3a4f8a; }
+  .books i:nth-child(4) { width: 2.9vw; height: 90%; --spine: #b8642a; }
+  .books i:nth-child(5) { width: 3.8vw; height: 94%; --spine: #5b3a7a; }
+  .topic.is-on .books i {
+    opacity: 1;
+    transform: none;
+  }
+  .topic.is-on .books i:nth-child(1) { transition-delay: 0.3s; }
+  .topic.is-on .books i:nth-child(2) { transition-delay: 0.42s; }
+  .topic.is-on .books i:nth-child(3) { transition-delay: 0.54s; }
+  .topic.is-on .books i:nth-child(4) { transition-delay: 0.66s; }
+  .topic.is-on .books i:nth-child(5) { transition-delay: 0.78s; }
+
+  .frog h2 {
+    font-size: clamp(24px, 3vw, 56px);
+  }
+  .answers {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 2.4vw;
+    margin-top: 2.4vh;
+  }
+  .answer {
+    padding: 2vh 1.6vw;
+    border: 1px solid var(--zs-line);
+    border-radius: 14px;
+    background: var(--zs-panel);
+  }
+  .answer h3 {
+    margin: 0 0 1.2vh;
+    font-size: clamp(14px, 1.35vw, 26px);
+    font-weight: 700;
+    color: var(--zs-dim);
+  }
+  .answer.good h3 {
+    color: var(--zs-accent);
+  }
+  .answer p {
+    margin: 0 0 0.8vh;
+    font-size: clamp(14px, 1.4vw, 26px);
+    line-height: 1.3;
+  }
+  .answer.bad p {
+    font-style: italic;
+    color: #c4cde3;
+  }
+  .frog .source {
+    margin: 1.6vh 0 0;
+    font-size: clamp(11px, 0.9vw, 16px);
+    color: var(--zs-dim);
+  }
+
+  .timeline {
+    position: absolute;
+    left: 6vw;
+    right: 6vw;
+    bottom: 9vh;
+    height: 18vh;
+  }
+  .axis {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 5vh;
+    height: 2px;
+    background: var(--zs-line);
+  }
+  .progress {
+    position: absolute;
+    left: 0;
+    bottom: 5vh;
+    height: 2px;
+    width: 0;
+    background: linear-gradient(90deg, var(--zs-blue), var(--zs-accent));
+    transition: width 0.7s ease;
+  }
+  .marker {
+    position: absolute;
+    bottom: calc(5vh - 9px);
+    width: 20px;
+    height: 20px;
+    margin-left: -10px;
+    border-radius: 50%;
+    background: var(--zs-accent);
+    box-shadow: 0 0 0 6px rgba(255, 138, 61, 0.22), 0 0 24px rgba(255, 138, 61, 0.7);
+    transition: left 0.7s ease;
+  }
+
+  .stop {
+    position: absolute;
+    bottom: 0;
+    width: 0;
+  }
+  .stop .dot {
+    position: absolute;
+    bottom: calc(5vh - 5px);
+    left: -6px;
+    width: 12px;
+    height: 12px;
+    border-radius: 50%;
+    background: var(--zs-bottom);
+    border: 2px solid var(--zs-faint);
+    box-sizing: border-box;
+    transition: background 0.4s ease, border-color 0.4s ease;
+  }
+  .stop .when {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    transform: translateX(-50%);
+    font-size: clamp(11px, 0.95vw, 18px);
+    font-weight: 600;
+    white-space: nowrap;
+    color: var(--zs-faint);
+    transition: color 0.4s ease;
+  }
+  .stop .name {
+    position: absolute;
+    bottom: calc(5vh + 16px);
+    left: 0;
+    transform: translateX(-50%);
+    font-size: clamp(11px, 1vw, 19px);
+    font-weight: 600;
+    line-height: 1.15;
+    text-align: center;
+    width: 9vw;
+    color: var(--zs-dim);
+    opacity: 0;
+    transition: opacity 0.4s ease, color 0.4s ease;
+  }
+
+  .stop:nth-of-type(even) .name {
+    bottom: calc(5vh + 16px + 2.8em);
+  }
+
+  .stop.is-seen .dot {
+    background: var(--zs-blue);
+    border-color: var(--zs-blue);
+  }
+  .stop.is-seen .when,
+  .stop.is-seen .name {
+    color: var(--zs-dim);
+    opacity: 1;
+  }
+  .stop.is-current .when,
+  .stop.is-current .name {
+    color: var(--zs-fg);
+  }
+  .stop.is-current .dot {
+    opacity: 0;
+  }
+
+  .eyebrow,
+  .topics,
+  .timeline {
+    animation: zs-arrive 0.9s ease both;
+  }
+  .timeline {
+    animation-delay: 0.2s;
+  }
+  @keyframes zs-arrive {
+    from {
+      opacity: 0;
+      transform: translateY(10px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .eyebrow,
+    .topics,
+    .timeline {
+      animation: none;
+    }
+    .topic,
+    .progress,
+    .marker,
+    .stop .dot,
+    .stop .when,
+    .stop .name,
+    .books i {
+      transition: none;
+    }
+  }
+</style>
+
+<p class="eyebrow">Abschnitt A · Grundlagen</p>
+
+<div class="topics">
+  <section class="topic" data-stop="0">
+    <p class="meta"><span class="date">2020</span><span class="vendor">OpenAI</span></p>
+    <h2>Text rein, Text raus</h2>
+  </section>
+
+  <section class="topic frog" data-stop="0.5">
+    <p class="meta"><span class="date">Derselbe Prompt, zwei Modelle</span></p>
+    <h2>„Schreibe eine Geschichte über einen Frosch …“</h2>
+    <div class="answers">
+      <div class="answer bad">
+        <h3>GPT-3</h3>
+        <p>„Schreibe eine Geschichte über ein Kind …“</p>
+        <p>„Schreibe eine Geschichte über einen jungen Mann …“</p>
+      </div>
+      <div class="answer good">
+        <h3>InstructGPT</h3>
+        <p>„Der Frosch war verloren und erschöpft …“</p>
+      </div>
+    </div>
+    <p class="source">InstructGPT-Paper (2022), übersetzt</p>
+  </section>
+
+  <section class="topic" data-stop="1">
+    <p class="meta"><span class="date">Nov 2022</span><span class="vendor">OpenAI</span></p>
+    <h2>text-davinci-003 und ChatGPT</h2>
+  </section>
+
+  <section class="topic" data-stop="2">
+    <p class="meta"><span class="date">Juni 2023</span><span class="vendor">OpenAI</span></p>
+    <h2>Function Calling</h2>
+  </section>
+
+  <section class="topic" data-stop="3">
+    <p class="meta"><span class="date">Feb 2024</span><span class="vendor">Google</span></p>
+    <h2>1 Million Token Kontext</h2>
+
+    <div class="compare">
+      <div class="then">
+        <span class="pages" aria-hidden="true"><i></i></span>
+        <p><b>2022: etwa 11 Seiten</b></p>
+      </div>
+      <div class="now">
+        <span class="books" aria-hidden="true"><i>1</i><i>2</i><i>3</i><i>4</i><i>5</i></span>
+        <p><b>Heute: etwa 5 Harry-Potter-Bände</b></p>
+      </div>
+    </div>
+  </section>
+
+  <section class="topic" data-stop="4">
+    <p class="meta"><span class="date">Nov 2024</span><span class="vendor">Anthropic</span></p>
+    <h2>MCP: Model Context Protocol</h2>
+  </section>
+
+  <section class="topic" data-stop="5">
+    <p class="meta"><span class="date">Feb 2025</span><span class="vendor">Anthropic</span></p>
+    <h2>Claude Code</h2>
+  </section>
+
+  <section class="topic" data-stop="6">
+    <p class="meta"><span class="date">Okt 2025</span><span class="vendor">Anthropic</span></p>
+    <h2>Plugins und Skills</h2>
+  </section>
+</div>
+
+<div class="timeline">
+  <div class="axis"></div>
+  <div class="progress"></div>
+  <div class="stop"><i class="dot"></i><span class="name">GPT-3</span><span class="when">2020</span></div>
+  <div class="stop"><i class="dot"></i><span class="name">ChatGPT</span><span class="when">Nov 2022</span></div>
+  <div class="stop"><i class="dot"></i><span class="name">Function Calling</span><span class="when">Jun 2023</span></div>
+  <div class="stop"><i class="dot"></i><span class="name">1 Mio. Token</span><span class="when">Feb 2024</span></div>
+  <div class="stop"><i class="dot"></i><span class="name">MCP</span><span class="when">Nov 2024</span></div>
+  <div class="stop"><i class="dot"></i><span class="name">Claude Code</span><span class="when">Feb 2025</span></div>
+  <div class="stop"><i class="dot"></i><span class="name">Plugins &amp; Skills</span><span class="when">Okt 2025</span></div>
+  <div class="marker"></div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+
+  var topics = Array.prototype.slice.call(document.querySelectorAll(".topic"));
+  var stops = Array.prototype.slice.call(document.querySelectorAll(".stop"));
+  var marker = document.querySelector(".marker");
+  var progress = document.querySelector(".progress");
+  var last = stops.length - 1;
+
+  function pct(pos) {
+    return (pos / last) * 100 + "%";
+  }
+  stops.forEach(function (stop, i) {
+    stop.style.left = pct(i);
+  });
+
+  function goTo(i) {
+    var pos = Number(topics[i].getAttribute("data-stop"));
+    topics.forEach(function (topic, j) {
+      topic.classList.toggle("is-on", j === i);
+    });
+    stops.forEach(function (stop, j) {
+      stop.classList.toggle("is-seen", j <= pos);
+      stop.classList.toggle("is-current", j === pos);
+    });
+    marker.style.left = pct(pos);
+    progress.style.width = pct(pos);
+  }
+
+  Deck.register({ steps: topics.length, goTo: goTo });
+})();
+</script>

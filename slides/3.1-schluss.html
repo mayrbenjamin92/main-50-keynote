@@ -1,0 +1,125 @@
+<meta name="title" content="Danke">
+<meta name="time" content="~0.5 min">
+<meta name="layout" content="full">
+
+<style>
+  :root {
+    position: relative;
+    overflow: hidden;
+  }
+
+  .close {
+    position: absolute;
+    left: 6vw;
+
+    top: 44%;
+    max-width: 46vw;
+    transform: translateY(-50%);
+    animation: arrive 0.9s ease both;
+  }
+
+  .title {
+    margin: 0;
+    font-size: clamp(39px, 5.1vw, 99px);
+    font-weight: 700;
+    line-height: 1.06;
+    letter-spacing: -0.025em;
+    text-wrap: balance;
+    color: var(--fg);
+    text-shadow: 0 2px 30px rgba(0, 0, 0, 0.6);
+  }
+
+  .title em {
+    font-style: normal;
+    color: var(--accent);
+  }
+
+  .subtitle {
+    margin: 1.6vh 0 0;
+    font-size: clamp(16px, 1.9vw, 36px);
+    font-weight: 500;
+    line-height: 1.2;
+    text-wrap: balance;
+    color: var(--fg);
+    text-shadow: 0 2px 30px rgba(0, 0, 0, 0.6);
+  }
+
+  .thanks {
+    margin: 7vh 0 0;
+    font-size: clamp(44px, 5.8vw, 112px);
+    font-weight: 700;
+    letter-spacing: -0.03em;
+    line-height: 1;
+    color: var(--fg);
+    text-shadow: 0 2px 30px rgba(0, 0, 0, 0.6);
+  }
+
+  .me {
+    position: absolute;
+    left: 4vw;
+    bottom: 5vh;
+    display: flex;
+    align-items: center;
+    gap: 1.4vw;
+    animation: arrive 0.9s 0.2s ease both;
+  }
+
+  .portrait {
+    flex: none;
+    width: min(18vh, 11vw);
+    aspect-ratio: 1;
+    border-radius: 50%;
+    overflow: hidden;
+    box-shadow:
+      0 0 0 3px rgba(255, 138, 61, 0.35),
+      0 0 40px rgba(90, 209, 255, 0.14),
+      0 16px 32px rgba(0, 0, 0, 0.5);
+  }
+
+  .portrait img {
+    display: block;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+
+    object-position: 50% 32%;
+    transform: scale(1.1);
+  }
+
+  .name {
+    margin: 0;
+    font-size: clamp(16px, 1.5vw, 28px);
+    font-weight: 600;
+    color: var(--fg);
+    text-shadow: 0 2px 20px rgba(0, 0, 0, 0.6);
+  }
+
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      margin-top: 14px;
+    }
+    to {
+      opacity: 1;
+      margin-top: 0;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .close,
+    .me {
+      animation: none;
+    }
+  }
+</style>
+
+<div class="close">
+  <h2 class="title">Vom <em>Prompt</em> zum <em>Produkt</em></h2>
+  <p class="subtitle">Wie KI die Softwareentwicklung neu schreibt</p>
+  <p class="thanks">Danke.</p>
+</div>
+
+<div class="me">
+  <div class="portrait"><img src="shots/benni.jpeg" alt="Benjamin Mayr"></div>
+  <p class="name">Benjamin Mayr</p>
+</div>

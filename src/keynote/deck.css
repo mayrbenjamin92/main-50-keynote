@@ -1,0 +1,1097 @@
+/**
+ * Deck chrome and slide styles.
+ *
+ * Framework CSS carried over 1:1 from the NiCE World India deck: topbar, progress
+ * bar, counter, navbar, the `.slide` / `.slide.active` display swap, `.slide-head`,
+ * the generic content blocks (`.lede`, `.callout`, `.statement`, `.card-grid`),
+ * the diagram / split / full-bleed slide types, print and reduced motion.
+ *
+ * Removed from the India original: the globe cold open and close (`.slide--globe`,
+ * `.globe-*`, `.thanks*`, `.bloom-*`), the NiCE wordmark rules, and the `--g-*`
+ * globe tokens (they lived in `styles/tokens.css`, which is not carried over).
+ */
+
+/* ---------- THEME TOKENS ----------
+   Die Nachtpalette der Skyline (Owner 2026-11-10: dieselbe 3D-Stadt steht immer im
+   Hintergrund, `SkylineBackdrop.tsx`). Keine Folie hat einen eigenen Grund; `--bg`
+   ist nur noch die Farbe von Flächen, die die Stadt bewusst abdecken (Punkte auf
+   einer Linie, Letterbox). Karten (`--panel`, `--*-fill`) sind dunkel und fast
+   deckend, damit Text darauf über hellen Fenstern lesbar bleibt. Akzent ist das
+   Orange der Baustelle, der zweite Akzent das Gelb der Kräne. Jede Farbe in dieser
+   Datei liest eines dieser Tokens. */
+:root {
+  --bg: #080e1a;
+  --bg2: rgba(8, 14, 26, 0.6);
+  --panel: rgba(16, 28, 52, 0.9);
+  --panel-border: rgba(143, 160, 196, 0.32);
+  --fg: #eef2fb;
+  --fg-dim: #a9b6d3;
+  --fg-dimmer: #7d8bab;
+  --accent: #ff8a3d;
+  --accent-fill: rgba(58, 34, 22, 0.9);
+  --orange: #ffc14d;
+  --orange-fill: rgba(56, 44, 18, 0.9);
+}
+
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+  color: var(--fg);
+  font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+  overflow: hidden;
+}
+
+/* Nur `html` trägt den Nachtgrund. `body` bleibt durchsichtig: Sein Grund würde
+   über der Stadt liegen (`.skyline-backdrop`, fest, z-index -1). */
+html {
+  background: var(--bg);
+}
+
+#root {
+  display: flex;
+  flex-direction: column;
+  height: 100vh;
+}
+
+/* ---------- top chrome ---------- */
+.progress-track {
+  height: 3px;
+  width: 100%;
+  background: var(--panel-border);
+  flex: 0 0 auto;
+}
+.progress-fill {
+  height: 100%;
+  width: 0%;
+  background: var(--accent);
+  transition: width 0.35s ease;
+}
+.topbar {
+  flex: 0 0 auto;
+  /* Three columns, the outer two equal: the lockup + event line sits in the middle
+     one, so it is centred on the page whatever the counter's width. (Was a
+     `space-between` flex row with the lockup on the left; centred 2026-09-23 on the
+     owner's instruction, spacing inside the group unchanged.) */
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  padding: 14px 32px;
+  border-bottom: 1px solid var(--panel-border);
+  background: var(--bg2);
+}
+.topbar-left {
+  grid-column: 2;
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.brand {
+  font-size: 12.5px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fg-dimmer);
+  font-weight: 600;
+}
+.brand strong {
+  color: var(--fg-dim);
+}
+.topbar-right {
+  grid-column: 3;
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  gap: 18px;
+}
+.counter {
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+  color: var(--fg-dim);
+  letter-spacing: 0.03em;
+}
+
+/* ---------- slide area ---------- */
+.stage {
+  flex: 1 1 auto;
+  position: relative;
+  overflow: hidden;
+}
+.slide {
+  position: absolute;
+  inset: 0;
+  display: none;
+  flex-direction: column;
+  padding: 48px 64px 40px;
+  overflow-y: auto;
+}
+.slide.active {
+  display: flex;
+}
+/* Text über der Stadt (`SkylineBackdrop.tsx`): ein weicher Schatten in der Farbe
+   der Nacht hält auch Zeilen lesbar, die rechts über Fenstern und Kränen stehen. */
+.slide {
+  text-shadow: 0 2px 14px rgba(8, 14, 26, 0.9), 0 0 3px rgba(8, 14, 26, 0.7);
+}
+.slide-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  margin-bottom: 28px;
+  flex: 0 0 auto;
+}
+.slide-eyebrow {
+  font-size: 13px;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--fg-dim);
+  font-weight: 700;
+  margin: 0 0 10px;
+}
+.slide-title {
+  font-size: clamp(26px, 3.2vw, 42px);
+  font-weight: 700;
+  line-height: 1.15;
+  margin: 0;
+  color: var(--fg);
+  max-width: 920px;
+}
+.time-badge {
+  flex: 0 0 auto;
+  font-size: 12px;
+  color: var(--fg-dim);
+  border: 1px solid var(--panel-border);
+  padding: 4px 10px;
+  border-radius: 999px;
+  white-space: nowrap;
+  margin-top: 4px;
+  display: none;
+}
+/* Presenter timing mode — off by default so the venue projection never shows
+   internal pacing notes; toggle with the "T" key for rehearsal/self-timing. */
+body.show-timing .time-badge {
+  display: inline-block;
+}
+body.show-timing .presenter-mode-flag {
+  opacity: 1;
+}
+.presenter-mode-flag {
+  position: fixed;
+  top: 8px;
+  right: 12px;
+  font-size: 10.5px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  opacity: 0;
+  pointer-events: none;
+  font-weight: 700;
+  z-index: 50;
+}
+.slide-body {
+  flex: 1 1 auto;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 22px;
+  min-height: 0;
+}
+
+/* ---------- generic content blocks ---------- */
+.lede {
+  font-size: clamp(16px, 1.5vw, 20px);
+  color: var(--fg-dim);
+  max-width: 900px;
+  line-height: 1.5;
+  margin: 0;
+}
+.callout {
+  display: block;
+  border: 1px solid var(--panel-border);
+  background: var(--panel);
+  padding: 10px 16px;
+  border-radius: 8px;
+  font-size: 14px;
+  color: var(--fg-dim);
+  max-width: 900px;
+  line-height: 1.5;
+}
+.callout strong {
+  color: var(--fg);
+}
+
+/* Ported from `../slides.html` with the rest of the vocabulary, so its slide
+   markup keeps working when pasted into a slide file. */
+.statement {
+  border-left: 3px solid var(--accent);
+  background: var(--accent-fill);
+  padding: 18px 22px;
+  border-radius: 0 8px 8px 0;
+  max-width: 1000px;
+}
+.statement p {
+  margin: 0;
+  font-size: clamp(19px, 2.1vw, 27px);
+  font-weight: 600;
+  line-height: 1.4;
+  color: var(--fg);
+}
+.statement .sub {
+  margin-top: 10px;
+  font-size: 14px;
+  font-weight: 400;
+  color: var(--fg-dim);
+}
+.card-grid {
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 16px;
+  max-width: 1180px;
+}
+.card-grid.cols-2 {
+  grid-template-columns: repeat(2, 1fr);
+}
+.card {
+  border: 1px solid var(--panel-border);
+  background: var(--panel);
+  border-radius: 10px;
+  padding: 16px 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.card .card-tag {
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--accent);
+  font-weight: 700;
+}
+.card .card-title {
+  font-size: 16px;
+  font-weight: 700;
+  color: var(--fg);
+}
+.card .card-desc {
+  font-size: 15px;
+  color: var(--fg-dim);
+  line-height: 1.45;
+}
+
+@media (max-width: 900px) {
+  .card-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+}
+
+/* ---------- embedded diagram ----------
+   This deliberately deviates from `slides.html`, which uses
+   `max-width:100%; max-height:60vh; width:auto; height:auto` plus a border.
+   Two problems with that, both hit here:
+
+   1. The diagram SVGs carry a `viewBox` but no root `width`/`height`, so they
+      have NO intrinsic size. With `width:auto` the browser falls back to the
+      300x150 default object size (constrained to the viewBox ratio), and
+      `max-width` only ever shrinks — never grows. Result: a ~225px-wide diagram
+      on a 1600px slide. (`slides.html` slide 3 has this bug today.)
+   2. Setting an explicit `width` fixes the size but breaks the aspect ratio,
+      because CSS only re-derives the width from `max-height` when the width is
+      `auto`. The box ends up the wrong shape, the SVG letterboxes inside it, and
+      — being a centred flex item taller than its container — it overflows
+      *upward* over the slide title.
+
+   A flexible frame plus `object-fit: contain` sidesteps both: the box takes
+   whatever space is going and the drawing scales to fit it, never squashed and
+   never overflowing. The border is dropped because the box no longer hugs the
+   drawing, and this SVG carries its own framing and background anyway. */
+.diagram-frame {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* A diagram slide is the diagram — give the chrome and heading less of the
+   height so the drawing (which is width-limited by its 3:2 ratio) can grow.
+   Matters most on short viewports, e.g. a 1366x768 laptop. */
+.slide--diagram {
+  padding: 28px 40px 24px;
+}
+.slide--diagram .slide-head {
+  margin-bottom: 14px;
+}
+.slide--diagram .slide-body {
+  gap: 14px;
+}
+/* Centred and 1.5x (was clamp(22px, 2.4vw, 34px)) for the LED wall. The only live
+   `diagram` slides with a title are the three converted simulations (§2.1, §2.2,
+   §2.6) — the 1.0.x split slides carry none — so this is effectively their title. */
+.slide--diagram .slide-head > div {
+  flex: 1 1 auto;
+  text-align: center;
+}
+.slide--diagram .slide-title {
+  font-size: clamp(33px, 3.6vw, 51px);
+  max-width: none;
+}
+.diagram-embed {
+  display: block;
+  width: 100%;
+  height: 100%;
+  /* Wider than slides.html's 1180px content cap: on a 1080p projector the
+     diagram is height-limited, so a tighter cap would waste screen. */
+  max-width: 1400px;
+  object-fit: contain;
+}
+
+/* ---------- the split slide type ---------- */
+
+/* One very short word on the left — "Build", "Simulate" — with a sub-headline and
+   three to five points under it, and an image taking the rest of the row.
+
+   It lives here rather than in a slide file because the five lifecycle segments
+   (Build · Simulate · Deploy · Monitor · Analyze) all use it, and a copy per slide
+   would mean a fix reaching only one of them. `slides/_template-split.html` is the
+   skeleton to copy; it carries markup and no CSS at all.
+
+   USE IT ON `layout="diagram"` AND SET NEITHER `title` NOR `eyebrow`. The slide's
+   own headline is its title: a `<meta name="title">` would set the word twice, once
+   at `.slide-title` size and once at `.split-head` size, and an eyebrow puts a
+   second, smaller label above a slide whose whole point is one large word.
+
+   With both omitted `.slide-head` collapses to an empty box and 14px of margin. The
+   reason to keep `diagram` rather than switch to `full` is the rehearsal time badge:
+   it lives in that head, is `display:none` until the "T" key, and a `full` slide
+   renders no head at all. */
+.split {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: grid;
+  /* 38% to the text. `minmax(0, …)` on both tracks is what stops a long point from
+     widening its column and squeezing the image. */
+  grid-template-columns: minmax(0, 38%) minmax(0, 1fr);
+  gap: clamp(28px, 3vw, 56px);
+}
+
+.split-text {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  min-width: 0;
+}
+
+/* Sized for one short word. "Simulate" is the longest of the five at eight
+   characters and must never wrap: at 38% of a 1200px diagram row that column is
+   ~440px, which this clears with room left. */
+.split-head {
+  margin: 0;
+  font-size: clamp(40px, 5.2vw, 92px);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  color: var(--fg);
+}
+
+/* Much smaller than the headline on purpose — it is a caption to the word above it,
+   not a second heading. Accent rather than --fg-dim so it reads as the one line that
+   says what the segment is for. */
+.split-sub {
+  margin: 12px 0 0;
+  font-size: clamp(15px, 1.5vw, 20px);
+  font-weight: 600;
+  line-height: 1.35;
+  color: var(--accent);
+}
+
+/* deck.css styles no ul/li of its own, so this is the deck's whole list vocabulary:
+   a 10px accent dot at the optical centre of the first line.
+   Sized for the big low-resolution LED wall: the type is 1.5x what it was
+   (clamp(14px, 1.3vw, 18px)), and the gap, indent and dot scale with it. */
+.split-points {
+  margin: 24px 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+}
+.split-points li {
+  position: relative;
+  padding-left: 32px;
+  font-size: clamp(21px, 1.95vw, 27px);
+  line-height: 1.45;
+  color: var(--fg-dim);
+}
+.split-points li::before {
+  content: '';
+  position: absolute;
+  left: 0;
+  top: 0.62em;
+  width: 10px;
+  height: 10px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+.split-points strong {
+  color: var(--fg);
+  font-weight: 700;
+}
+
+/* Driven from its height, not its width: the row is only as tall as the stage has
+   left, and a 16:10 box sized from the column width overflows the navbar. */
+.split-media {
+  min-width: 0;
+  display: flex;
+  align-items: center;
+  justify-content: flex-start;
+}
+
+.split-shot {
+  height: 100%;
+  max-width: 100%;
+  object-fit: contain;
+  border: 1px solid var(--panel-border);
+  border-radius: 10px;
+}
+
+/* The labelled empty slot, for a segment whose screenshot has not been sourced.
+   Say what the shot has to show, so the slide is a brief rather than a hole. */
+.split-slot {
+  margin: 0;
+  height: 100%;
+  max-width: 100%;
+  aspect-ratio: 16 / 10;
+  border: 2px dashed var(--panel-border);
+  border-radius: 10px;
+  background: var(--panel);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 20px;
+  text-align: center;
+}
+/* Both slots are the same device — a brief rather than a hole — so the caption
+   treatment is shared and only the box around it differs. */
+.split-slot figcaption,
+.fullbleed-slot figcaption {
+  max-width: 36ch;
+  font-size: 13.5px;
+  line-height: 1.5;
+  color: var(--fg-dimmer);
+}
+.split-slot .split-slot-tag,
+.fullbleed-slot .fullbleed-slot-tag {
+  display: block;
+  margin-bottom: 9px;
+  font-size: 10.5px;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+  color: var(--fg-dimmer);
+}
+
+/* The deck's one responsive convention. Below it the image goes rather than both
+   columns being squeezed to illegibility. */
+@media (max-width: 900px) {
+  .split {
+    grid-template-columns: minmax(0, 1fr);
+  }
+  .split-media {
+    display: none;
+  }
+}
+
+/* ---------- the full-bleed image slide type ---------- */
+
+/* One image, and nothing else: it fills the stage corner to corner, past the
+   padding every other slide sits inside. For a made image — a rendering, a
+   photograph, a composed visual — where the picture *is* the beat and a heading
+   over it would only compete with it.
+
+   It lives here rather than in a slide file for the same reason the split type
+   does: a fix to the type should reach every slide using it.
+   `slides/_template-fullbleed.html` is the skeleton to copy; like the split
+   skeleton it carries markup and no CSS at all.
+
+   USE IT ON `layout="full"` AND SET NEITHER `title` NOR `eyebrow`. `full` is what
+   drops the heading box and the padding and makes the slide root the whole stage
+   (see "slide kinds" below); a title would have nowhere to sit but on top of the
+   image. The topbar, progress bar and footer stay — this type fills the *stage*,
+   not the monitor, so the counter and the mouse route forward survive. Add
+   `<meta name="chrome" content="off">` if a particular slide really wants the
+   whole screen, the way the cold open does.
+
+   The cost of `full` is the rehearsal time badge, which lives in `.slide-head`
+   (`1.4-partner.html` already accepts the same trade). Keep the `time` meta
+   anyway — it is the record of the beat's pacing whether or not it is drawn. */
+
+/* `cover`, so there are no bars at any projector ratio: the image fills the stage
+   and whichever edge does not fit is cropped. That crops a made image, which is
+   the right default — a composed visual survives losing an edge, and a letterbox
+   on a keynote screen reads as a mistake. */
+.fullbleed {
+  flex: 1 1 auto;
+  min-height: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: center;
+}
+
+/* Opt out of the crop: the whole image, letterboxed on the deck's own ground.
+   For an image that cannot lose an edge — one carrying text, or a diagram. */
+.fullbleed--fit {
+  object-fit: contain;
+  background: var(--bg);
+}
+
+/* The labelled empty slot, for an image that has not been made yet. Say what it
+   has to show, so the slide is a brief rather than a hole. No dashed radius and
+   no aspect-ratio, unlike `.split-slot`: this box is the stage, whatever shape
+   the stage happens to be. */
+.fullbleed-slot {
+  flex: 1 1 auto;
+  min-height: 0;
+  margin: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px;
+  text-align: center;
+  border: 2px dashed var(--panel-border);
+  background: var(--panel);
+}
+/* Wider than the split slot's 36ch, because here the box is the whole stage and a
+   brief set at 36ch in the middle of 1920px reads as a lost sentence. */
+.fullbleed-slot figcaption {
+  max-width: 48ch;
+}
+
+/* ---------- the screenshot-background slide type ---------- */
+
+/* Owner 2026-11-10 (`2.3.1-design-vorher`, `2.3.2-design-heute`): a screenshot as
+   the ground on the left, the way the video sits on `2.1.2-prototyp`, and over it,
+   in front, one word, an accent line and a few keywords at the sizes of
+   `2.1.1-marktbeobachtung`. The right of the stage stays free for the tower of the
+   city behind the deck (`SkylineBackdrop.tsx`).
+
+   USE IT ON `layout="full"` WITH NEITHER `title` NOR `eyebrow`; the slide is only
+   markup:
+
+     <div class="shotbg"><img class="shotbg-img" src="shots/…" alt="…"></div>
+     <div class="shotbg-text">
+       <h2 class="shotbg-head">Word</h2>
+       <p class="shotbg-sub">Accent line</p>
+       <ul class="shotbg-points"><li>Keyword</li> …</ul>
+     </div>
+
+   Contrast: the night-coloured veil over the screenshot is strongest behind the
+   text and lighter towards the right edge, where the screenshot still shows. It
+   was set by measurement on both screenshots: the brightest pixels behind the
+   text (95th percentile) stay at 7:1 or better against the slide's white. A
+   brighter screenshot may need a stronger veil; measure again. */
+.shotbg {
+  position: absolute;
+  left: 0;
+  top: 1.5vh;
+  bottom: 1.5vh;
+  width: 64vw;
+  border-radius: 0 14px 14px 0;
+  overflow: hidden;
+  /* The same soft fade into the city as the video on `2.1.2-prototyp`. */
+  -webkit-mask-image: linear-gradient(
+    to right,
+    #000 62%,
+    rgba(0, 0, 0, 0.85) 72%,
+    rgba(0, 0, 0, 0.55) 82%,
+    rgba(0, 0, 0, 0.22) 91%,
+    transparent 100%
+  );
+  mask-image: linear-gradient(
+    to right,
+    #000 62%,
+    rgba(0, 0, 0, 0.85) 72%,
+    rgba(0, 0, 0, 0.55) 82%,
+    rgba(0, 0, 0, 0.22) 91%,
+    transparent 100%
+  );
+  animation: shotbg-arrive 0.9s ease both;
+}
+.shotbg-img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  object-position: left top;
+}
+.shotbg::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    to right,
+    rgba(8, 14, 26, 0.9) 0%,
+    rgba(8, 14, 26, 0.88) 55%,
+    rgba(8, 14, 26, 0.72) 75%,
+    rgba(8, 14, 26, 0.5) 100%
+  );
+  pointer-events: none;
+}
+
+.shotbg-text {
+  position: absolute;
+  left: 4vw;
+  top: 50%;
+  max-width: 50vw;
+  transform: translateY(-50%);
+  animation: shotbg-arrive-text 0.9s 0.2s ease both;
+}
+/* The sizes of `2.1.1-marktbeobachtung`. */
+.shotbg-head {
+  margin: 0;
+  font-size: clamp(48px, 5.6vw, 108px);
+  font-weight: 700;
+  line-height: 1.02;
+  letter-spacing: -0.03em;
+  color: var(--fg);
+}
+.shotbg-sub {
+  margin: 0.4em 0 0;
+  font-size: clamp(22px, 2vw, 38px);
+  font-weight: 600;
+  line-height: 1.25;
+  color: var(--accent);
+}
+.shotbg-points {
+  margin: clamp(24px, 3.4vh, 44px) 0 0;
+  padding: 0;
+  list-style: none;
+  display: flex;
+  flex-direction: column;
+  gap: clamp(12px, 2vh, 24px);
+}
+.shotbg-points li {
+  position: relative;
+  padding-left: 1.2em;
+  font-size: clamp(28px, 2.6vw, 48px);
+  font-weight: 700;
+  line-height: 1.2;
+  white-space: nowrap;
+  color: var(--fg);
+}
+.shotbg-points li::before {
+  content: '';
+  position: absolute;
+  left: 0.22em;
+  top: 0.42em;
+  width: 14px;
+  height: 14px;
+  border-radius: 50%;
+  background: var(--accent);
+}
+
+/* Caption variant (`2.3.3-simulation`, `2.4.2-repositories-bild`, owner
+   2026-11-10): the same frame with a `<video class="shotbg-img">` or an
+   `<img class="shotbg-img">` in it, only a title and a subtitle, and instead of the
+   side veil a dark fade from the bottom edge under that caption
+   (`.shotbg-caption`), like `2.1.2-prototyp`. */
+.shotbg--caption::after {
+  background: linear-gradient(
+    to top,
+    rgba(8, 14, 26, 0.86) 0%,
+    rgba(8, 14, 26, 0.7) 14%,
+    rgba(8, 14, 26, 0.45) 28%,
+    rgba(8, 14, 26, 0.2) 42%,
+    rgba(8, 14, 26, 0.06) 54%,
+    rgba(8, 14, 26, 0) 64%
+  );
+}
+/* Inside the frame, above its `::after` fade. 56 % keeps it clear of the right
+   edge, which fades out from 62 % (the mask on `.shotbg`); a longer title wraps. */
+.shotbg-caption {
+  position: absolute;
+  z-index: 1;
+  left: 4vw;
+  bottom: 6%;
+  max-width: 56%;
+  margin: 0;
+}
+.shotbg-caption .shotbg-head {
+  font-size: clamp(39px, 5.1vw, 99px);
+}
+.shotbg-caption .shotbg-head,
+.shotbg-caption .shotbg-sub {
+  text-wrap: balance;
+}
+/* The labelled empty slot until the recording exists: say what it has to show. */
+.shotbg-slot {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  padding: 18vh 24px 0;
+  border: 2px dashed var(--panel-border);
+  border-left: 0;
+  border-radius: 0 14px 14px 0;
+  background: var(--panel);
+  text-align: center;
+}
+.shotbg-slot figcaption {
+  max-width: 40ch;
+  font-size: clamp(15px, 1.2vw, 22px);
+  line-height: 1.5;
+  color: var(--fg-dimmer);
+}
+/* With keywords (`2.7.2`, `2.7.3`) the text sits over the middle of the frame:
+   the slot's label goes to the bottom edge, below it. */
+.shotbg:not(.shotbg--caption) .shotbg-slot {
+  align-items: flex-end;
+  padding: 0 24px 4vh;
+}
+.shotbg-slot-tag {
+  display: block;
+  margin-bottom: 10px;
+  font-size: 0.75em;
+  font-weight: 700;
+  letter-spacing: 1px;
+  text-transform: uppercase;
+}
+
+@keyframes shotbg-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}
+@keyframes shotbg-arrive-text {
+  from {
+    opacity: 0;
+    transform: translateY(calc(-50% + 14px));
+  }
+  to {
+    opacity: 1;
+    transform: translateY(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .shotbg,
+  .shotbg-text {
+    animation: none;
+  }
+}
+
+/* ---------- footer nav ----------
+   HIDDEN 2026-09-23 on the owner's instruction: no on-screen Prev / Next / full-screen
+   footer. The markup and the rules below stay so it can come back by changing the
+   `display: none` below back to `display: flex`; the keys (Space / arrows / F / T) are unaffected. */
+.navbar {
+  display: none;
+  flex: 0 0 auto;
+  align-items: center;
+  justify-content: space-between;
+  padding: 12px 32px;
+  border-top: 1px solid var(--panel-border);
+  background: var(--bg2);
+}
+/* Two buttons on one end of a `space-between` row: they travel together so the
+   hint stays where it has always been, between the ends. */
+.nav-side {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.nav-btn {
+  background: var(--panel);
+  border: 1px solid var(--panel-border);
+  color: var(--fg);
+  font-size: 14px;
+  padding: 9px 18px;
+  border-radius: 8px;
+  cursor: pointer;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.nav-btn:hover {
+  border-color: var(--accent);
+  color: var(--accent);
+}
+.nav-btn:disabled {
+  opacity: 0.35;
+  cursor: default;
+}
+.nav-btn:disabled:hover {
+  border-color: var(--panel-border);
+  color: var(--fg);
+}
+.nav-hint {
+  font-size: 12px;
+  color: var(--fg-dimmer);
+}
+
+/* ---------- slide kinds ----------
+   A `full` slide owns the whole stage: no heading box, no padding, and it is the
+   positioning context for anything inside it that wants `inset: 0`. */
+.slide--full {
+  padding: 0;
+  overflow: hidden;
+}
+
+/* The root of an inlined slide file. Everything the slide's own
+   stylesheet declares is rewritten to sit under this element's id at build time
+   (see plugins/scope-css.ts), so a slide can carry `body { … }` rules without
+   touching the deck. It fills the body box and scrolls nothing of its own —
+   a slide that needs to scroll says so in its own CSS. */
+.slide-html {
+  flex: 1 1 auto;
+  min-height: 0;
+  min-width: 0;
+  display: flex;
+  flex-direction: column;
+  position: relative;
+}
+.slide--full .slide-html {
+  position: absolute;
+  inset: 0;
+}
+
+/* An html slide is a single grow-to-fill child of `.slide-body`, so the centring and
+   gap the deck applies there stop at this wrapper and never reach the slide's own
+   content — a `default` slide would sit hard against its heading instead of in the
+   middle of the stage, which is exactly what that layout promises not to do.
+   Restate them here. `diagram` and `full` slides lay themselves out and are left
+   alone. */
+.slide--default .slide-html {
+  justify-content: center;
+  gap: 22px;
+}
+
+/* ---------- chrome-hidden / clickable ----------
+   A slide with `<meta name="chrome" content="off">` hides the progress bar, topbar
+   and footer (Deck.tsx toggles `body.chrome-hidden`). A slide with
+   `<meta name="click" content="advance">` gets `.slide--clickable`. */
+body.chrome-hidden .progress-track,
+body.chrome-hidden .topbar,
+body.chrome-hidden .navbar {
+  display: none;
+}
+.slide--clickable {
+  cursor: pointer;
+}
+
+/* ---------- print / handout export ---------- */
+@media print {
+  body,
+  body.chrome-hidden {
+    overflow: visible;
+    height: auto;
+    background: #ffffff;
+  }
+  .progress-track,
+  .navbar,
+  .presenter-mode-flag {
+    display: none !important;
+  }
+  body.chrome-hidden .topbar {
+    display: grid;
+  }
+  .topbar {
+    position: static;
+  }
+  #root {
+    height: auto;
+  }
+  .stage {
+    position: static;
+    overflow: visible;
+    height: auto;
+  }
+  .slide {
+    position: static;
+    display: flex !important;
+    height: auto;
+    min-height: 90vh;
+    page-break-after: always;
+    overflow: visible;
+  }
+  .time-badge {
+    display: none !important;
+  }
+  /* On paper there is no flex height to fill, so drive the diagram from its
+     width instead (which is what gives a viewBox-only SVG a size at all). */
+  .diagram-frame {
+    display: block;
+    min-height: 0;
+  }
+  .diagram-embed {
+    width: 100%;
+    max-width: 900px;
+    height: auto;
+    margin: 0 auto;
+  }
+  /* A `full` slide fills the stage by being absolutely positioned inside it. On
+     paper `.slide` and `.stage` both go static, leaving nothing positioned for it
+     to resolve against but the page box — so every full slide would land on page
+     one, on top of the others. Let it flow with the slide it belongs to. */
+  .slide--full .slide-html {
+    position: static;
+  }
+  /* Same reasoning as the diagram above: width-driven on paper, and a handout is
+     read rather than projected, so show the whole image instead of cropping it. */
+  .fullbleed {
+    height: auto;
+    max-height: 80vh;
+    object-fit: contain;
+  }
+  .fullbleed-slot {
+    height: auto;
+    min-height: 40vh;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .progress-fill {
+    transition: none !important;
+  }
+}
+
+/* ---------- skyline scene (PROTOTYP) ----------
+   The React slide `keynote/slides/skyline-open.tsx`. Its own dark night palette,
+   independent of the placeholder theme tokens above, until the theme is decided. */
+.slide--skyline,
+.skyline-backdrop {
+  --sky-top: #0d1830;
+  --sky-bottom: #080e1a;
+  --sky-fg: #eef2fb;
+  --sky-dim: #8fa0c4;
+  --sky-accent: #ff8a3d;
+  --sky-blue: #5ad1ff;
+}
+.skyline {
+  position: absolute;
+  inset: 0;
+  background: radial-gradient(120% 90% at 50% 100%, #10203d 0%, transparent 60%),
+    linear-gradient(180deg, var(--sky-top) 0%, var(--sky-bottom) 70%);
+  color: var(--sky-fg);
+  overflow: hidden;
+}
+/* Die Stadt hinter dem ganzen Deck (`SkylineBackdrop.tsx`): fest hinter dem
+   Fenster, unter Topbar, Folien und Navbar (z-index -1 malt über dem Grund von
+   html/body, aber unter allem anderen). `.skyline--over` ist eine Skyline-Folie
+   ohne eigenen Grund. */
+.skyline-backdrop {
+  position: fixed;
+  z-index: -1;
+}
+.skyline--over {
+  background: none;
+}
+/* Links die Textseite, unten der Streifen für Zeitstrahl und Beschriftungen;
+   rechts oben bleibt die Baustelle frei. */
+.skyline-backdrop-scrim {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background:
+    linear-gradient(90deg, var(--sky-bottom) 0%, rgba(8, 14, 26, 0.82) 34%, transparent 58%),
+    linear-gradient(0deg, rgba(8, 14, 26, 0.9) 0%, rgba(8, 14, 26, 0.6) 22%, transparent 40%);
+  opacity: 0;
+  transition: opacity 0.8s ease;
+}
+.skyline-backdrop-scrim.is-on {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .skyline-backdrop-scrim {
+    transition: none;
+  }
+}
+.skyline-canvas,
+.skyline-canvas canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+.skyline-title {
+  position: absolute;
+  left: 6vw;
+  top: 9vh;
+  max-width: 46vw;
+  opacity: 0;
+  transform: translateY(10px);
+  transition: opacity 0.8s ease, transform 0.8s ease;
+  pointer-events: none;
+}
+.skyline-title.is-on {
+  opacity: 1;
+  transform: none;
+}
+/* Abschnitts-Opener (skyline-section.tsx): die Baustelle steht rechts, der Titel
+   links, vertikal zentriert. */
+.skyline-title--side {
+  top: 50%;
+  max-width: 42vw;
+  transform: translateY(calc(-50% + 10px));
+}
+/* Opening (skyline-open.tsx): der Titel links, vertikal zentriert (Owner
+   2026-11-10), in der Breite des Openings. */
+.skyline-title--middle {
+  top: 50%;
+  transform: translateY(calc(-50% + 10px));
+}
+/* nach `.skyline-title.is-on`, sonst gewinnt dessen `transform: none` */
+.skyline-title--side.is-on,
+.skyline-title--middle.is-on {
+  transform: translateY(-50%);
+}
+.skyline-eyebrow {
+  margin: 0 0 1.4vh;
+  font-size: clamp(12px, 1.05vw, 20px);
+  font-weight: 600;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--sky-dim);
+}
+.skyline-title h1 {
+  margin: 0;
+  /* +30 % (Owner 2026-11-10): groß genug für den ganzen Saal. */
+  font-size: clamp(39px, 5.1vw, 99px);
+  font-weight: 700;
+  line-height: 1.06;
+  letter-spacing: -0.025em;
+  text-wrap: balance;
+  text-shadow: 0 2px 30px rgba(0, 0, 0, 0.6);
+}
+.skyline-title em {
+  font-style: normal;
+  color: var(--sky-accent);
+}
+.skyline-subtitle {
+  margin: 1.6vh 0 0;
+  font-size: clamp(16px, 1.9vw, 36px);
+  font-weight: 500;
+  line-height: 1.2;
+  text-wrap: balance;
+  text-shadow: 0 2px 30px rgba(0, 0, 0, 0.6);
+}
+@media (prefers-reduced-motion: reduce) {
+  .skyline-title {
+    transition: none;
+  }
+}

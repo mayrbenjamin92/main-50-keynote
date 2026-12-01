@@ -1,0 +1,37 @@
+<meta name="time" content="~1 min">
+<meta name="layout" content="full">
+
+<div class="shotbg shotbg--caption">
+  <video
+    class="shotbg-img"
+    src="shots/tdd-simulation.mov"
+    muted
+    loop
+    playsinline
+    preload="auto"
+    aria-label="Aufnahme einer interaktiven Simulation aus einem technischen Design-Dokument"
+  ></video>
+  <div class="shotbg-caption">
+    <h2 class="shotbg-head">Interaktive Simulation</h2>
+    <p class="shotbg-sub">Wie ein komplexes Feature am Ende funktioniert</p>
+  </div>
+</div>
+
+<script>
+(function () {
+  "use strict";
+  var video = Deck.root.querySelector("video");
+  if (!video) return;
+
+  Deck.register({
+    onEnter: function () {
+      video.currentTime = 0;
+      var playing = video.play();
+      if (playing && playing.catch) playing.catch(function () {});
+    },
+    onLeave: function () {
+      video.pause();
+    }
+  });
+})();
+</script>

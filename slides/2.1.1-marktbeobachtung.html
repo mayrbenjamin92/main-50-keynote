@@ -1,0 +1,83 @@
+<meta name="time" content="~1 min">
+<meta name="layout" content="diagram">
+
+<style>
+  .split {
+    grid-template-columns: minmax(0, 54%) minmax(0, 1fr);
+  }
+
+  .split-head {
+    font-size: clamp(48px, 5.6vw, 108px);
+    white-space: nowrap;
+  }
+
+  .split-points {
+    margin-top: clamp(28px, 4vh, 48px);
+    gap: clamp(14px, 2.2vh, 26px);
+  }
+  .split-points li {
+
+    padding-left: 1.2em;
+    font-size: clamp(28px, 2.6vw, 48px);
+    font-weight: 700;
+    line-height: 1.2;
+    color: var(--fg);
+  }
+  .split-points li::before {
+    left: 0.22em;
+    top: 0.42em;
+    width: 14px;
+    height: 14px;
+  }
+
+  .split-points li.result {
+    margin-top: clamp(6px, 1.2vh, 14px);
+  }
+  .split-points li.result::before {
+    content: '→';
+    left: 0;
+    top: 0;
+    font-size: 0.9em;
+    width: auto;
+    height: auto;
+    border-radius: 0;
+    background: none;
+    color: var(--accent);
+    font-weight: 700;
+    line-height: inherit;
+  }
+
+  .split-text {
+    animation: arrive 0.8s ease both;
+  }
+
+  @keyframes arrive {
+    from {
+      opacity: 0;
+      transform: translateY(14px);
+    }
+    to {
+      opacity: 1;
+      transform: none;
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .split-text {
+      animation: none;
+    }
+  }
+</style>
+
+<div class="split">
+  <div class="split-text">
+    <h2 class="split-head">Marktbeobachtung</h2>
+    <ul class="split-points">
+      <li>KI-Blogs, neue Modelle</li>
+      <li>Blogs unserer Konkurrenz</li>
+      <li>Reddit-Trends</li>
+      <li>OpenAI, Anthropic und Co.</li>
+      <li class="result">Claude Routines</li>
+    </ul>
+  </div>
+</div>
