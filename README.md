@@ -12,7 +12,7 @@ Benjamin Mayr
 
 **Keynote bei Main Software 50 DACH 2026** · Frankfurt am Main
 
-### [▶ Deck im Browser ansehen](https://mayrbenjamin92.github.io/main-50-keynote/dist/index.html) · [PDF herunterladen](Vom-Prompt-zum-Produkt.pdf)
+### [▶ Deck im Browser ansehen](https://mayrbenjamin92.github.io/main-50-keynote/) · [PDF herunterladen](Vom-Prompt-zum-Produkt.pdf)
 
 <sub>Im Browser: rund 55 MB, das Laden dauert einen Moment · Pfeiltasten zum Blättern, `F` für Vollbild
 <br>
